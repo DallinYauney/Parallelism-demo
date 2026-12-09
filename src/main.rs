@@ -33,6 +33,7 @@ fn count_normal(num: u16) {
 
 #[allow(dead_code)]
 fn count_simd(num: u16) {
+    // Math to setup the calculations
     const LENGTH: u16 = VecType::LEN as u16;
     let max = num / LENGTH;
 
@@ -55,6 +56,7 @@ fn count_simd(num: u16) {
 
 #[allow(dead_code)]
 fn count_thread(num: u16) {
+    // Math to setup calcuations
     let thread_count = 50;
     let size = num / thread_count;
     let mut threads = Vec::new();
@@ -69,6 +71,7 @@ fn count_thread(num: u16) {
         }));
     }
 
+    // Wait for all threads to finish
     for thread in threads {
         let _output = thread.join();
     }
