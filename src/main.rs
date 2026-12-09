@@ -6,17 +6,21 @@ use boilerplate::*;
 
 fn main() {
     let count = 65000;
-    let mut times: HashMap<&str, Strategy> = HashMap::new();
+    let mut strategies: HashMap<&str, Strategy> = HashMap::new();
 
-    Strategy::new_into(&mut times, "Normal", &count_normal);
-    Strategy::new_into(&mut times, "Simd  ", &count_simd);
-    Strategy::new_into(&mut times, "Thread", &count_thread);
+    Strategy::new_into(&mut strategies, "Normal", &count_normal);
+    Strategy::new_into(&mut strategies, "Simd  ", &count_simd);
+    Strategy::new_into(&mut strategies, "Thread", &count_thread);
 
     // Execute all functions
-    times.values_mut().for_each(|strat| strat.update(count));
+    for strat in strategies.values_mut() {
+        strat.update(count)
+    }
 
     // Print all results
-    times.values().for_each(|strat| strat.print());
+    for strat in strategies.values() {
+        strat.print()
+    }
 }
 
 fn count_normal(num: u16) {
