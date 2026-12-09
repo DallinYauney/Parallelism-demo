@@ -14,14 +14,11 @@ fn main() {
     Strategy::new_into(&mut strategies, "Simd  ", &count_simd);
     Strategy::new_into(&mut strategies, "Thread", &count_thread);
 
-    // Execute all functions
-    for strat in strategies.values_mut() {
-        strat.update(count)
-    }
-
-    // Print all results
-    for strat in strategies.values() {
-        strat.print()
+    for strategy in strategies.values_mut() {
+        // Time each function
+        strategy.update(count);
+        // Print each result
+        strategy.print();
     }
 }
 
@@ -42,12 +39,13 @@ fn count_simd(num: u16) {
     for (i, v) in nums.iter_mut().enumerate() {
         *v = i as u16;
     }
-    let setup_add = Simd::from(nums);
+    let consecutive_offsets = Simd::from(nums);
     let lots_of_10s: VecType = Simd::splat(10);
 
     for i in 0..max as u16 {
+        let lots_of_lowest_number: VecType = Simd::splat(i * LENGTH);
         // 0, 0, 0, 0
-        let intermediate = setup_add + Simd::splat(i * LENGTH);
+        let intermediate = lots_of_lowest_number + consecutive_offsets;
         // 0, 1, 2, 3
         let _output = intermediate + lots_of_10s;
         // 10, 11, 12, 13

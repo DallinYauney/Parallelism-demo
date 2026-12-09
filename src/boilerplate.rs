@@ -1,5 +1,3 @@
-// mod boilerplate;
-
 use std::{
     collections::HashMap,
     simd::u16x32,
