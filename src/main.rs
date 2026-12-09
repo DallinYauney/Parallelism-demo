@@ -1,0 +1,67 @@
+#![feature(portable_simd)]
+
+use std::{collections::HashMap, simd::Simd, thread};
+mod boilerplate;
+use boilerplate::*;
+
+fn main() {
+    let count = 65000;
+    let mut times: HashMap<&str, Strategy> = HashMap::new();
+
+    Strategy::new_into(&mut times, "Normal", &count_normal);
+    Strategy::new_into(&mut times, "Simd  ", &count_simd);
+    Strategy::new_into(&mut times, "Thread", &count_thread);
+
+    // Execute all functions
+    times.values_mut().for_each(|strat| strat.update(count));
+
+    // Print all results
+    times.values().for_each(|strat| strat.print());
+}
+
+fn count_normal(num: u16) {
+    for i in 0..num {
+        let _output = i + 10;
+    }
+}
+
+fn count_simd(num: u16) {
+    const LENGTH: u16 = VecType::LEN as u16;
+    let max = num / LENGTH;
+
+    let mut nums = [0 as u16; LENGTH as usize];
+    for (i, v) in nums.iter_mut().enumerate() {
+        *v = i as u16;
+    }
+    let setup_add = Simd::from(nums);
+
+    let addend: VecType = Simd::splat(10);
+
+    for i in 0..max as u16 {
+        // 0, 0, 0, 0
+        let intermediate = setup_add + Simd::splat(i * LENGTH);
+        // 0, 1, 2, 3
+        let _output = intermediate + addend;
+        // 10, 11, 12, 13
+    }
+}
+
+fn count_thread(num: u16) {
+    let thread_count = 50;
+    let size = num / thread_count;
+    let mut threads = Vec::new();
+
+    for i in 0..thread_count {
+        let start = i * size;
+        let end = start + size;
+        threads.push(thread::spawn(move || {
+            for i in start..end {
+                let _output = i + 10;
+            }
+        }));
+    }
+
+    for thread in threads {
+        let _output = thread.join();
+    }
+}
