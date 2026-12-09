@@ -6,6 +6,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+#[allow(dead_code)]
 pub type VecType = u16x32;
 pub type Func<'a> = &'a dyn Fn(u16);
 
@@ -63,4 +64,8 @@ pub fn timeit(num: u16, func: &dyn Fn(u16)) -> u128 {
         .as_micros();
 
     return end - start;
+}
+
+pub fn clear_screen() {
+    print!("{esc}[2J{esc}[1;1H", esc = 27 as char);
 }
